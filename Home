@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shivapay - Mobile App</title>
+  <style>
+    :root {
+      --outer-bg: #050811;
+      --app-bg: #0b1121;
+      --card: #131c33;
+      --card-active: #1b2847;
+      --accent: #00e5a8;
+      --accent-dark: #00b383;
+      --blue: #3b82f6;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #253359;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--outer-bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .mobile-shell {
+      width: 100%;
+      max-width: 430px;
+      background: var(--app-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Auth / Registration Overlay */
+    .auth-screen {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      background: var(--app-bg);
+      z-index: 500;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 18px;
+    }
+
+    .auth-box h1 {
+      color: var(--accent);
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .auth-box p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .device-tag {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Header */
+    .app-header {
+      background: rgba(19, 28, 51, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .logo-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-pill {
+      background: rgba(0, 229, 168, 0.12);
+      border: 1px solid rgba(0, 229, 168, 0.45);
+      color: var(--accent);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .menu-icon-btn {
+      background: var(--card-active);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    /* Views */
+    .view-section {
+      display: none;
+      padding: 14px 14px 88px 14px;
+      flex: 1;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #1a2954 0%, #0e3545 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero-card h2 {
+      font-size: 0.98rem;
+      margin-bottom: 3px;
+    }
+
+    .hero-card p {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+
+    .live-tag {
+      background: var(--accent);
+      color: #031512;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Levels Strip */
+    .levels-strip {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .levels-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .level-chip {
+      min-width: 108px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .level-chip.active {
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+
+    .level-chip .lvl-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .level-chip .lvl-info {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Amount Options Grid */
+    .amount-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    .amt-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .amt-card.selected {
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+
+    .amt-card .invest-val {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .amt-card .return-val {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    /* Inputs & Buttons */
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--app-bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      color: #031512;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sec-btn {
+      width: 100%;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .tab-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-pill {
+      background: var(--app-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tab-pill.active {
+      background: var(--card-active);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .calc-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 7px;
+      color: var(--muted);
+    }
+
+    .calc-line strong {
+      color: #fff;
+    }
+
+    /* History Items */
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(19, 28, 51, 0.98);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 0 10px 0;
+      z-index: 60;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      cursor: pointer;
+      gap: 3px;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 1.1rem;
+    }
+
+    /* Side Menu Drawer */
+    .app-drawer {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      background: rgba(5, 8, 17, 0.82);
+      display: none;
+      z-index: 200;
+    }
+
+    .app-drawer.open {
+      display: block;
+    }
+
+    .drawer-sheet {
+      width: 78%;
+      max-width: 280px;
+      height: 100%;
+      background: var(--card);
+      padding: 20px 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .drawer-sheet li {
+      list-style: none;
+      padding: 13px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: flex-end;
+      z-index: 250;
+    }
+
+    .sheet-backdrop.show {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      background: var(--card);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid var(--border);
+      padding: 16px 16px 22px 16px;
+      text-align: center;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .qr-wrapper {
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px;
+      width: 195px;
+      margin: 10px auto;
+      color: #0f172a;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .qr-wrapper img {
+      width: 165px;
+      height: 165px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .upi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .upi-chip {
+      background: var(--app-bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+    }
+
+    .upi-chip:hover {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-shell">
+    <!-- Single-Device Phone Registration / Login Screen -->
+    <div class="auth-screen" id="authScreen">
+      <div class="auth-box">
+        <h1>SHIVAPAY</h1>
+        <p>Register with your mobile number to start</p>
+        <div class="device-tag" id="deviceInfoTag">Device ID: Checking...</div>
+        <div class="error-msg" id="authErrorBox"></div>
+
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Enter your name" />
+        </div>
+        <div class="field">
+          <label>Mobile Number (10 Digits)</label>
+          <input type="tel" id="regPhone" maxlength="10" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="field">
+          <label>Referral Code (Optional)</label>
+          <input type="text" id="regRefCode" placeholder="Enter friend's code" />
+        </div>
+
+        <button class="primary-cta" onclick="handleRegistration()">Register & Open Shivapay</button>
+        <p style="margin-top:12px; font-size:0.72rem; color:var(--muted);">
+          * Strict 1 Account per Phone / Device Policy Active
+        </p>
+      </div>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="app-logo">
+        <span class="logo-dot"></span>
+        <span>SHIVAPAY</span>
+      </div>
+      <div class="header-right">
+        <div class="wallet-pill" onclick="switchTab('walletView')">₹<span id="walletBalanceTop">0.00</span></div>
+        <button class="menu-icon-btn" onclick="toggleDrawer()">☰</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: HOME / TRADE & LEVELS -->
+    <section class="view-section active" id="homeView">
+      <div class="hero-card">
+        <div>
+          <h2>Welcome to Shivapay, <span id="userGreeting">Player</span></h2>
+          <p>Select level, invest via Wallet or UPI & earn rewards</p>
+        </div>
+        <span class="live-tag">LIVE</span>
+      </div>
+
+      <div class="section-label">
+        <span>Levels (1 – 15)</span>
+        <span style="color:var(--accent); font-size:0.74rem;">Swipe →</span>
+      </div>
+      <div class="levels-strip" id="levelsStrip"></div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:11px 14px;">
+        <div>
+          <h3 id="activeLevelTitle" style="font-size:0.98rem;">Level 1</h3>
+          <p id="activeLevelSub" style="font-size:0.75rem; color:var(--accent);">Time: 30 Mins • Profit: +1%</p>
+        </div>
+        <div style="text-align:right; font-size:0.72rem; color:var(--muted);" id="activeLevelLimits">
+          Qty: 1–10<br />24h Max: 10
+        </div>
+      </div>
+
+      <div class="section-label">
+        <span>Select Investment Amount</span>
+        <span id="rangeHint" style="font-size:0.74rem;">₹100 – ₹1,000</span>
+      </div>
+      <div class="amount-options-grid" id="amountOptionsGrid"></div>
+
+      <div class="card">
+        <div class="input-row">
+          <div class="field" style="margin-bottom:0;">
+            <label>Custom Amount (₹)</label>
+            <input type="number" id="customAmount" value="100" oninput="recalculate()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label id="qtyLabel">Quantity (Max 10)</label>
+            <input type="number" id="quantityInput" value="1" min="1" oninput="recalculate()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="calc-line">
+          <span>Total Investment</span>
+          <strong>₹<span id="totalInvest">100.00</span></strong>
+        </div>
+        <div class="calc-line">
+          <span>Cycle Time</span>
+          <strong id="cycleLabel">30 Mins</strong>
+        </div>
+        <div class="calc-line">
+          <span>Total Return</span>
+          <strong style="color:var(--accent); font-size:1rem;">₹<span id="totalReturn">101.00</span></strong>
+        </div>
+        <button class="primary-cta" onclick="startTradeCheckout()">BUY / INVEST NOW</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: WALLET (ADD MONEY / RECHARGE & WITHDRAW) -->
+    <section class="view-section" id="walletView">
+      <div class="hero-card">
+        <div>
+          <p>Shivapay Wallet Balance</p>
+          <h2 style="font-size:1.5rem; color:var(--accent); margin-top:2px;">₹<span id="walletBalanceMain">0.00</span></h2>
+        </div>
+        <button class="live-tag" style="border:none; cursor:pointer;" onclick="focusAddMoney()">+ ADD CASH</button>
+      </div>
+
+      <!-- Add Money / Recharge Section -->
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);">➕ Add Money / Recharge Wallet</h3>
+        <div class="field">
+          <label>Enter Amount to Add (₹)</label>
+          <input type="number" id="addMoneyInput" placeholder="e.g. 500" />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button class="upi-chip" style="flex:1;" onclick="setAddAmt(100)">+₹100</button>
+          <button class="upi-chip" style="flex:1;" onclick="setAddAmt(500)">+₹500</button>
+          <button class="upi-chip" style="flex:1;" onclick="setAddAmt(1000)">+₹1,000</button>
+          <button class="upi-chip" style="flex:1;" onclick="setAddAmt(5000)">+₹5,000</button>
+        </div>
+        <button class="primary-cta" onclick="openAddMoneySheet()">Proceed to Pay & Add to Wallet</button>
+      </div>
+
+      <!-- Withdraw Section -->
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--gold);">🏦 Withdraw Money (UPI / Bank)</h3>
+
+        <div class="tab-pills">
+          <div class="tab-pill active" id="wTabUpi" onclick="toggleWithdrawMode('upi')">UPI ID Transfer</div>
+          <div class="tab-pill" id="wTabBank" onclick="toggleWithdrawMode('bank')">All India Bank</div>
+        </div>
+
+        <div class="field">
+          <label>Withdraw Amount (₹) — Full or Partial</label>
+          <input type="number" id="withdrawAmountInput" placeholder="Enter amount" />
+        </div>
+
+        <div id="withdrawUpiFields">
+          <div class="field">
+            <label>Your Application UPI ID (GPay / PhonePe / Paytm / BHIM)</label>
+            <input type="text" id="withdrawUpiId" placeholder="e.g. 8797333104@ptyes" />
+          </div>
+        </div>
+
+        <div id="withdrawBankFields" style="display:none;">
+          <div class="field">
+            <label>Select Indian Bank</label>
+            <select id="bankNameSelect">
+              <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option>
+              <option value="Axis Bank">Axis Bank</option>
+              <option value="Bank of Baroda (BOB)">Bank of Baroda (BOB)</option>
+              <option value="Canara Bank">Canara Bank</option>
+              <option value="Union Bank of India">Union Bank of India</option>
+              <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+              <option value="IndusInd Bank">IndusInd Bank</option>
+              <option value="Yes Bank">Yes Bank</option>
+              <option value="IDFC First Bank">IDFC First Bank</option>
+              <option value="Central Bank of India">Central Bank of India</option>
+              <option value="Indian Bank">Indian Bank</option>
+              <option value="Bank of India (BOI)">Bank of India (BOI)</option>
+              <option value="UCO Bank">UCO Bank</option>
+              <option value="Federal Bank">Federal Bank</option>
+              <option value="Airtel Payments Bank">Airtel Payments Bank</option>
+              <option value="Paytm Payments Bank">Paytm Payments Bank</option>
+              <option value="India Post Payments Bank (IPPB)">India Post Payments Bank (IPPB)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Account Holder Name</label>
+            <input type="text" id="bankHolderName" placeholder="Name as per bank passbook" />
+          </div>
+          <div class="field">
+            <label>Bank Account Number</label>
+            <input type="text" id="bankAccNumber" placeholder="Enter account number" />
+          </div>
+          <div class="field">
+            <label>IFSC Code</label>
+            <input type="text" id="bankIfscCode" placeholder="e.g. SBIN0001234" style="text-transform:uppercase;" />
+          </div>
+        </div>
+
+        <button class="sec-btn" style="background:var(--gold); color:#000;" onclick="processWithdrawal()">
+          Withdraw Instantly
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 3: REFER & EARN -->
+    <section class="view-section" id="referView">
+      <div class="hero-card" style="background:linear-gradient(135deg, #2e1d59, #15264c);">
+        <div>
+          <h2>Refer & Earn ₹1,000 / Invite</h2>
+          <p>Share Shivapay link & earn ₹1,000 per friend + Daily Referral Bonus!</p>
+        </div>
+        <span class="live-tag" style="background:var(--gold);">₹1,000</span>
+      </div>
+
+      <div class="card">
+        <div class="calc-line">
+          <span>Total Friends Referred</span>
+          <strong id="totalReferralsCount">0</strong>
+        </div>
+        <div class="calc-line">
+          <span>Total Referral Earnings</span>
+          <strong style="color:var(--accent);">₹<span id="totalReferralIncome">0.00</span></strong>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label>Your Shivapay Referral Link</label>
+          <input type="text" id="myReferralLink" readonly />
+        </div>
+
+        <button class="primary-cta" onclick="copyReferralLink()">📋 Copy Referral Link</button>
+        <button class="sec-btn" onclick="simulateNewReferral()">🎉 Simulate 1 Friend Join (+₹1,000)</button>
+        <button class="sec-btn" style="background:#10b981;" id="dailyBonusBtn" onclick="claimDailyReferralBonus()">
+          🎁 Claim Daily Referral Bonus (+₹100)
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 4: TRANSACTION & TRADE HISTORY -->
+    <section class="view-section" id="historyView">
+      <div class="card">
+        <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent);">📜 Shivapay Wallet & Trade History</h3>
+        <div id="txHistoryList">
+          <p style="font-size:0.8rem; color:var(--muted);">No transactions yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROFILE & SETTINGS -->
+    <section class="view-section" id="profileView">
+      <div class="card">
+        <h3 style="font-size:1rem; color:var(--accent); margin-bottom:12px;">👤 User Profile & Security</h3>
+        <div class="calc-line"><span>Name</span><strong id="profName">-</strong></div>
+        <div class="calc-line"><span>Mobile Number</span><strong id="profPhone">-</strong></div>
+        <div class="calc-line"><span>Bound Device ID</span><strong id="profDevice" style="font-size:0.75rem;">-</strong></div>
+        <div class="calc-line"><span>Account Status</span><strong style="color:var(--accent);">Verified (1-Device Locked)</strong></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.92rem; margin-bottom:10px;">Saved Default Payout UPI</h3>
+        <div class="field">
+          <input type="text" id="savedDefaultUpi" placeholder="Save your UPI ID for quick withdrawal" />
+        </div>
+        <button class="sec-btn" onclick="saveProfileUpi()">Save UPI ID</button>
+      </div>
+    </section>
+
+    <!-- Bottom App Navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" id="nav-homeView" onclick="switchTab('homeView')">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </div>
+      <div class="nav-item" id="nav-walletView" onclick="switchTab('walletView')">
+        <span class="nav-icon">👛</span>
+        <span>Wallet</span>
+      </div>
+      <div class="nav-item" id="nav-referView" onclick="switchTab('referView')">
+        <span class="nav-icon">🎁</span>
+        <span>Refer</span>
+      </div>
+      <div class="nav-item" id="nav-historyView" onclick="switchTab('historyView')">
+        <span class="nav-icon">📜</span>
+        <span>History</span>
+      </div>
+      <div class="nav-item" id="nav-profileView" onclick="switchTab('profileView')">
+        <span class="nav-icon">👤</span>
+        <span>Profile</span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Slide Menu Drawer -->
+  <div class="app-drawer" id="appDrawer" onclick="if(event.target===this) toggleDrawer()">
+    <div class="drawer-sheet">
+      <h3 style="color:var(--accent); margin-bottom:14px; display:flex; justify-content:space-between;">
+        <span>SHIVAPAY MENU</span>
+        <span style="cursor:pointer" onclick="toggleDrawer()">✕</span>
+      </h3>
+      <ul>
+        <li onclick="switchTab('homeView'); toggleDrawer()">🏠 Home & 15 Levels</li>
+        <li onclick="switchTab('walletView'); toggleDrawer()">➕ Add Money / Recharge</li>
+        <li onclick="switchTab('walletView'); toggleDrawer()">🏦 Withdraw (UPI / Bank)</li>
+        <li onclick="switchTab('referView'); toggleDrawer()">🎁 Refer & Earn (₹1,000)</li>
+        <li onclick="switchTab('historyView'); toggleDrawer()">📜 Passbook & History</li>
+        <li onclick="switchTab('profileView'); toggleDrawer()">👤 Profile & Bank Settings</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Payment Bottom Sheet (Real QR Code + Auto UPI App Open + 10-Min Timer) -->
+  <div class="sheet-backdrop" id="paymentSheet">
+    <div class="bottom-sheet">
+      <h3 id="sheetTitle">Complete Payment</h3>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+        Scan QR or pay automatically in UPI App
+      </p>
+
+      <div id="qrStep">
+        <button class="primary-cta" id="payWithWalletBtn" style="margin:8px 0 4px 0;" onclick="payUsingWalletBalance()">
+          Pay from Wallet (₹<span id="sheetWalletBal">0.00</span>)
+        </button>
+
+        <!-- Scannable UPI QR Code -->
+        <div class="qr-wrapper">
+          <img id="upiQrImg" src="" alt="Shivapay UPI QR Code" />
+          <div style="font-size:0.95rem; font-weight:800; margin-top:4px;">₹<span id="payAmtDisplay">100.00</span></div>
+          <div style="font-size:0.68rem; color:#334155; font-weight:700;">8797333104@ptyes</div>
+        </div>
+
+        <!-- 10-Minute Countdown Timer -->
+        <div style="font-size:1.25rem; font-weight:800; color:var(--accent);" id="qrTimerDisplay">10:00</div>
+        <p style="font-size:0.75rem; color:var(--gold); margin-top:2px;" id="upiAutoHint">
+          Opening UPI Application automatically...
+        </p>
+
+        <!-- Direct App Links (Fallback / Manual Tap) -->
+        <div class="upi-grid">
+          <a class="upi-chip" id="upiDeepLink" href="#">📲 Open Any UPI App</a>
+          <a class="upi-chip" id="gpayLink" href="#">Google Pay</a>
+          <a class="upi-chip" id="phonepeLink" href="#">PhonePe</a>
+          <a class="upi-chip" id="paytmLink" href="#">Paytm / BHIM</a>
+        </div>
+
+        <button class="sec-btn" onclick="onUpiPaymentConfirmed()">I Have Paid (Confirm)</button>
+      </div>
+
+      <!-- Reward Processing Step -->
+      <div id="rewardStep" style="display:none;">
+        <h3 style="color:var(--accent); margin:10px 0 4px 0;" id="betDoneTitle">Successfully Bet!</h3>
+        <p style="font-size:0.8rem; color:var(--muted);" id="betDoneSub">Processing reward cycle...</p>
+        <div style="font-size:1.2rem; font-weight:800; color:var(--accent); margin:8px 0;" id="rewardTimerDisplay">5s</div>
+
+        <div id="payoutBox" style="display:none; margin-top:10px;">
+          <p style="font-size:0.88rem; color:var(--accent); font-weight:700; margin-bottom:8px;">
+            Reward Ready: ₹<span id="rewardValueText">0.00</span>
+          </p>
+          <button class="primary-cta" onclick="creditRewardToWallet()">Keep in Shivapay Wallet</button>
+          <button class="sec-btn" onclick="creditAndGoToWithdraw()">Add to Wallet & Withdraw Now</button>
+        </div>
+      </div>
+
+      <p style="margin-top:12px; font-size:0.8rem; color:var(--muted); cursor:pointer;" onclick="closePaymentSheet()">
+        Close
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const APP_NAME = 'Shivapay';
+    const MERCHANT_UPI = '8797333104@ptyes';
+
+    // --- 1. DEVICE LOCK & REGISTRATION SYSTEM ---
+    function getOrCreateDeviceId() {
+      let devId = localStorage.getItem('shivapay_device_id');
+      if (!devId) {
+        const raw = navigator.userAgent + screen.width + screen.height + Math.random();
+        devId = 'SHIVA-' + btoa(raw).replace(/[^A-Z0-9]/gi, '').substring(0, 12).toUpperCase();
+        localStorage.setItem('shivapay_device_id', devId);
+      }
+      return devId;
+    }
+
+    const currentDeviceId = getOrCreateDeviceId();
+    document.getElementById('deviceInfoTag').innerText = `Device ID: ${currentDeviceId}`;
+
+    let appData = JSON.parse(localStorage.getItem('shivapay_user_data')) || null;
+
+    function initAppIfRegistered() {
+      if (appData && appData.deviceId === currentDeviceId) {
+        document.getElementById('authScreen').style.display = 'none';
+        syncUI();
+      }
+    }
+
+    function handleRegistration() {
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const refInput = document.getElementById('regRefCode').value.trim();
+      const errBox = document.getElementById('authErrorBox');
+
+      if (!name || !/^\d{10}$/.test(phone)) {
+        errBox.style.display = 'block';
+        errBox.innerText = 'Please enter a valid name and 10-digit mobile number.';
+        return;
+      }
+
+      const existingAccount = JSON.parse(localStorage.getItem('shivapay_user_data'));
+      if (existingAccount) {
+        if (existingAccount.deviceId === currentDeviceId && existingAccount.phone !== phone) {
+          errBox.style.display = 'block';
+          errBox.innerText = `Device Locked! This phone already has a ${APP_NAME} account (${existingAccount.phone}). Only 1 account per phone is allowed.`;
+          return;
+        }
+        if (existingAccount.phone === phone && existingAccount.deviceId !== currentDeviceId) {
+          errBox.style.display = 'block';
+          errBox.innerText = 'Registration Failed! This mobile number is already registered on another phone.';
+          return;
+        }
+      }
+
+      appData = {
+        name,
+        phone,
+        deviceId: currentDeviceId,
+        walletBalance: 0.00,
+        referralCode: 'SHIVA' + phone.slice(-4),
+        referralsCount: 0,
+        referralIncome: 0.00,
+        lastBonusDate: '',
+        savedUpi: MERCHANT_UPI,
+        transactions: []
+      };
+
+      if (refInput) {
+        appData.transactions.unshift({
+          title: `Joined Shivapay via Referral (${refInput})`,
+          amount: 0,
+          type: 'info',
+          time: new Date().toLocaleTimeString()
+        });
+      }
+
+      saveData();
+      document.getElementById('authScreen').style.display = 'none';
+      syncUI();
+    }
+
+    function saveData() {
+      localStorage.setItem('shivapay_user_data', JSON.stringify(appData));
+      syncUI();
+    }
+
+    function syncUI() {
+      if (!appData) return;
+      const bal = appData.walletBalance.toFixed(2);
+      document.getElementById('walletBalanceTop').innerText = bal;
+      document.getElementById('walletBalanceMain').innerText = bal;
+      document.getElementById('sheetWalletBal').innerText = bal;
+      document.getElementById('userGreeting').innerText = appData.name;
+
+      document.getElementById('profName').innerText = appData.name;
+      document.getElementById('profPhone').innerText = '+91 ' + appData.phone;
+      document.getElementById('profDevice').innerText = appData.deviceId;
+      if (appData.savedUpi) {
+        document.getElementById('savedDefaultUpi').value = appData.savedUpi;
+        if (!document.getElementById('withdrawUpiId').value) {
+          document.getElementById('withdrawUpiId').value = appData.savedUpi;
+        }
+      }
+
+      document.getElementById('totalReferralsCount').innerText = appData.referralsCount;
+      document.getElementById('totalReferralIncome').innerText = appData.referralIncome.toFixed(2);
+      document.getElementById('myReferralLink').value =
+        `https://shivapay.app/invite?ref=${appData.referralCode}`;
+
+      const list = document.getElementById('txHistoryList');
+      if (appData.transactions.length === 0) {
+        list.innerHTML = '<p style="font-size:0.8rem; color:var(--muted);">No transactions yet.</p>';
+      } else {
+        list.innerHTML = appData.transactions.map(tx => `
+          <div class="tx-item">
+            <div>
+              <strong>${tx.title}</strong><br/>
+              <span style="font-size:0.72rem; color:var(--muted);">${tx.time}</span>
+            </div>
+            <div style="font-weight:800; color:${tx.type === 'credit' ? 'var(--accent)' : tx.type === 'debit' ? 'var(--danger)' : '#fff'};">
+              ${tx.type === 'credit' ? '+' : tx.type === 'debit' ? '-' : ''}₹${tx.amount.toFixed(2)}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function addTransaction(title, amount, type) {
+      appData.transactions.unshift({
+        title,
+        amount,
+        type,
+        time: new Date().toLocaleString()
+      });
+      saveData();
+    }
+
+    // --- 2. NAVIGATION & TABS ---
+    function switchTab(viewId) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + viewId);
+      if (navBtn) navBtn.classList.add('active');
+    }
+
+    function toggleDrawer() {
+      document.getElementById('appDrawer').classList.toggle('open');
+    }
+
+    // --- 3. 15 LEVELS & CLEAN AMOUNT OPTIONS ---
+    const levels = [];
+    for (let i = 1; i <= 15; i++) {
+      const minutes = i === 15 ? 720 : i * 30;
+      const timeLabel = minutes < 60
+        ? `${minutes} Mins`
+        : `${(minutes / 60).toFixed(minutes % 60 === 0 ? 0 : 1)} Hours`;
+      const profitPercent = i === 15 ? 100 : Number((1 + ((i - 1) * (85 / 13))).toFixed(1));
+      const minAmt = i === 1 ? 100 : i === 15 ? 50000 : (i - 1) * 1000;
+      const maxAmt = i === 1 ? 1000 : i === 15 ? 100000 : i * 2000;
+      const maxQty = i === 1 ? 10 : i === 2 ? 25 : 25 + (i - 2) * 5;
+
+      levels.push({ id: i, name: `Level ${i}`, timeLabel, profitPercent, minAmt, maxAmt, maxQty });
+    }
+
+    let currentLevel = levels[0];
+    let currentTradeInvest = 100;
+    let currentTradeReturn = 101;
+    let paymentMode = 'trade';
+    let qrInterval = null;
+    let rewardInterval = null;
+    let autoLaunchTimeout = null;
+
+    function renderLevelsStrip() {
+      const strip = document.getElementById('levelsStrip');
+      strip.innerHTML = '';
+      levels.forEach(lvl => {
+        const chip = document.createElement('div');
+        chip.className = `level-chip ${lvl.id === currentLevel.id ? 'active' : ''}`;
+        chip.onclick = () => selectLevel(lvl.id);
+        chip.innerHTML = `
+          <div class="lvl-name">${lvl.name}</div>
+          <div class="lvl-info">${lvl.timeLabel}<br/>+${lvl.profitPercent}%</div>
+        `;
+        strip.appendChild(chip);
+      });
+    }
+
+    function selectLevel(id) {
+      currentLevel = levels.find(l => l.id === id);
+      renderLevelsStrip();
+
+      document.getElementById('activeLevelTitle').innerText = currentLevel.name;
+      document.getElementById('activeLevelSub').innerText =
+        `Time: ${currentLevel.timeLabel} • Profit: +${currentLevel.profitPercent}%`;
+      document.getElementById('activeLevelLimits').innerHTML =
+        `Qty: 1–${currentLevel.maxQty}<br/>24h Max: ${currentLevel.maxQty}`;
+      document.getElementById('rangeHint').innerText =
+        `₹${currentLevel.minAmt.toLocaleString()} – ₹${currentLevel.maxAmt.toLocaleString()}`;
+      document.getElementById('qtyLabel').innerText = `Quantity (Max ${currentLevel.maxQty})`;
+
+      document.getElementById('customAmount').value = currentLevel.minAmt;
+      const qtyInput = document.getElementById('quantityInput');
+      qtyInput.value = 1;
+      qtyInput.max = currentLevel.maxQty;
+
+      renderAmountOptions();
+      recalculate();
+    }
+
+    function renderAmountOptions() {
+      const grid = document.getElementById('amountOptionsGrid');
+      grid.innerHTML = '';
+      const step = (currentLevel.maxAmt - currentLevel.minAmt) / 19;
+
+      for (let i = 0; i < 20; i++) {
+        const amt = Math.round(currentLevel.minAmt + step * i);
+        const ret = (amt + (amt * currentLevel.profitPercent) / 100).toFixed(2);
+        const card = document.createElement('div');
+        card.className = 'amt-card';
+        card.onclick = () => {
+          document.querySelectorAll('.amt-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          document.getElementById('customAmount').value = amt;
+          recalculate();
+        };
+        card.innerHTML = `
+          <div class="invest-val">₹${amt.toLocaleString()}</div>
+          <div class="return-val">Return ₹${Number(ret).toLocaleString()}</div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    function recalculate() {
+      const amt = parseFloat(document.getElementById('customAmount').value) || 0;
+      let qty = parseInt(document.getElementById('quantityInput').value) || 1;
+      if (qty < 1) qty = 1;
+      if (qty > currentLevel.maxQty) {
+        qty = currentLevel.maxQty;
+        document.getElementById('quantityInput').value = qty;
+      }
+
+      currentTradeInvest = amt * qty;
+      currentTradeReturn = currentTradeInvest + (currentTradeInvest * currentLevel.profitPercent) / 100;
+
+      document.getElementById('totalInvest').innerText = currentTradeInvest.toFixed(2);
+      document.getElementById('cycleLabel').innerText = currentLevel.timeLabel;
+      document.getElementById('totalReturn').innerText = currentTradeReturn.toFixed(2);
+    }
+
+    // --- 4. PAYMENT SHEET (SCANNABLE QR + AUTO UPI APP LAUNCH + 10-MIN TIMER) ---
+    function startTradeCheckout() {
+      if (currentTradeInvest < currentLevel.minAmt) {
+        alert(`Minimum investment for ${currentLevel.name} is ₹${currentLevel.minAmt}`);
+        return;
+      }
+      paymentMode = 'trade';
+      openSheetUI('Shivapay Trade Payment', currentTradeInvest, true);
+    }
+
+    function setAddAmt(val) {
+      document.getElementById('addMoneyInput').value = val;
+    }
+
+    function focusAddMoney() {
+      document.getElementById('addMoneyInput').focus();
+    }
+
+    function openAddMoneySheet() {
+      const amt = parseFloat(document.getElementById('addMoneyInput').value);
+      if (!amt || amt < 10) {
+        alert('Please enter at least ₹10 to add to Shivapay wallet.');
+        return;
+      }
+      paymentMode = 'add_money';
+      currentTradeInvest = amt;
+      openSheetUI('Add Money to Shivapay Wallet', amt, false);
+    }
+
+    function openSheetUI(title, amount, showWalletPay) {
+      const formattedAmt = amount.toFixed(2);
+      const upiPayload = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(APP_NAME)}&am=${formattedAmt}&cu=INR`;
+
+      // Generate real scannable QR code image for the UPI URI
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiPayload)}`;
+      document.getElementById('upiQrImg').src = qrApiUrl;
+
+      document.getElementById('sheetTitle').innerText = title;
+      document.getElementById('qrStep').style.display = 'block';
+      document.getElementById('rewardStep').style.display = 'none';
+      document.getElementById('payoutBox').style.display = 'none';
+      document.getElementById('payWithWalletBtn').style.display = showWalletPay ? 'block' : 'none';
+      document.getElementById('payAmtDisplay').innerText = formattedAmt;
+
+      // Set UPI Intent Deep Links
+      document.getElementById('upiDeepLink').href = upiPayload;
+      document.getElementById('gpayLink').href = `tez://upi/pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(APP_NAME)}&am=${formattedAmt}&cu=INR`;
+      document.getElementById('phonepeLink').href = `phonepe://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(APP_NAME)}&am=${formattedAmt}&cu=INR`;
+      document.getElementById('paytmLink').href = `paytmmp://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(APP_NAME)}&am=${formattedAmt}&cu=INR`;
+
+      document.getElementById('paymentSheet').classList.add('show');
+
+      // 10-Minute (600 seconds) Countdown Timer
+      let sec = 600;
+      document.getElementById('qrTimerDisplay').innerText = '10:00';
+      clearInterval(qrInterval);
+      qrInterval = setInterval(() => {
+        sec--;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('qrTimerDisplay').innerText = `${m}:${s}`;
+        if (sec <= 0) {
+          clearInterval(qrInterval);
+          document.getElementById('qrTimerDisplay').innerText = 'Expired';
+        }
+      }, 1000);
+
+      // Automatically trigger UPI App launch
+      clearTimeout(autoLaunchTimeout);
+      document.getElementById('upiAutoHint').innerText = 'Opening UPI Application automatically...';
+      autoLaunchTimeout = setTimeout(() => {
+        try {
+          window.location.href = upiPayload;
+        } catch (e) {}
+        document.getElementById('upiAutoHint').innerText = 'Scan QR above or tap an app button below to pay';
+      }, 800);
+    }
+
+    function payUsingWalletBalance() {
+      if (appData.walletBalance < currentTradeInvest) {
+        alert('Insufficient Wallet Balance! Please add money or pay via UPI.');
+        return;
+      }
+      appData.walletBalance -= currentTradeInvest;
+      addTransaction(`${currentLevel.name} Investment (Wallet)`, currentTradeInvest, 'debit');
+      startRewardCycle();
+    }
+
+    function onUpiPaymentConfirmed() {
+      clearInterval(qrInterval);
+      clearTimeout(autoLaunchTimeout);
+      if (paymentMode === 'add_money') {
+        appData.walletBalance += currentTradeInvest;
+        addTransaction('Shivapay Wallet Recharge via UPI', currentTradeInvest, 'credit');
+        document.getElementById('addMoneyInput').value = '';
+        alert(`₹${currentTradeInvest.toFixed(2)} successfully added to your Shivapay wallet!`);
+        closePaymentSheet();
+      } else {
+        addTransaction(`${currentLevel.name} Investment (UPI: ${MERCHANT_UPI})`, currentTradeInvest, 'debit');
+        startRewardCycle();
+      }
+    }
+
+    function startRewardCycle() {
+      clearInterval(qrInterval);
+      clearTimeout(autoLaunchTimeout);
+      document.getElementById('qrStep').style.display = 'none';
+      document.getElementById('rewardStep').style.display = 'block';
+      document.getElementById('betDoneTitle').innerText = 'Successfully Bet!';
+      document.getElementById('betDoneSub').innerText = 'Calculating reward income...';
+
+      let s = 5;
+      document.getElementById('rewardTimerDisplay').innerText = `${s}s`;
+      clearInterval(rewardInterval);
+      rewardInterval = setInterval(() => {
+        s--;
+        document.getElementById('rewardTimerDisplay').innerText = `${s}s`;
+        if (s <= 0) {
+          clearInterval(rewardInterval);
+          document.getElementById('betDoneTitle').innerText = 'Reward Income Ready!';
+          document.getElementById('betDoneSub').innerText = 'Money credited to your Shivapay wallet stock';
+          document.getElementById('rewardValueText').innerText = currentTradeReturn.toFixed(2);
+          document.getElementById('payoutBox').style.display = 'block';
+        }
+      }, 1000);
+    }
+
+    function creditRewardToWallet() {
+      appData.walletBalance += currentTradeReturn;
+      addTransaction(`${currentLevel.name} Reward Income`, currentTradeReturn, 'credit');
+      alert(`₹${currentTradeReturn.toFixed(2)} added to your Shivapay wallet!`);
+      closePaymentSheet();
+    }
+
+    function creditAndGoToWithdraw() {
+      appData.walletBalance += currentTradeReturn;
+      addTransaction(`${currentLevel.name} Reward Income`, currentTradeReturn, 'credit');
+      closePaymentSheet();
+      switchTab('walletView');
+      document.getElementById('withdrawAmountInput').value = appData.walletBalance.toFixed(2);
+    }
+
+    function closePaymentSheet() {
+      clearInterval(qrInterval);
+      clearInterval(rewardInterval);
+      clearTimeout(autoLaunchTimeout);
+      document.getElementById('paymentSheet').classList.remove('show');
+    }
+
+    // --- 5. WITHDRAWAL (UPI & ALL INDIA BANKS) ---
+    let withdrawMode = 'upi';
+
+    function toggleWithdrawMode(mode) {
+      withdrawMode = mode;
+      document.getElementById('wTabUpi').classList.toggle('active', mode === 'upi');
+      document.getElementById('wTabBank').classList.toggle('active', mode === 'bank');
+      document.getElementById('withdrawUpiFields').style.display = mode === 'upi' ? 'block' : 'none';
+      document.getElementById('withdrawBankFields').style.display = mode === 'bank' ? 'block' : 'none';
+    }
+
+    function processWithdrawal() {
+      const amt = parseFloat(document.getElementById('withdrawAmountInput').value);
+      if (!amt || amt <= 0) {
+        alert('Please enter a valid withdrawal amount.');
+        return;
+      }
+      if (amt > appData.walletBalance) {
+        alert('Insufficient Shivapay wallet balance!');
+        return;
+      }
+
+      if (withdrawMode === 'upi') {
+        const upi = document.getElementById('withdrawUpiId').value.trim();
+        if (!upi || !upi.includes('@')) {
+          alert('Please enter a valid UPI ID (e.g. 8797333104@ptyes)');
+          return;
+        }
+        appData.walletBalance -= amt;
+        addTransaction(`Withdraw to UPI (${upi})`, amt, 'debit');
+        alert(`Shivapay Withdrawal Successful! ₹${amt.toFixed(2)} sent to ${upi}`);
+      } else {
+        const bank = document.getElementById('bankNameSelect').value;
+        const holder = document.getElementById('bankHolderName').value.trim();
+        const acc = document.getElementById('bankAccNumber').value.trim();
+        const ifsc = document.getElementById('bankIfscCode').value.trim().toUpperCase();
+
+        if (!holder || acc.length < 8 || ifsc.length < 8) {
+          alert('Please fill complete Bank Holder Name, Account Number, and IFSC Code.');
+          return;
+        }
+        appData.walletBalance -= amt;
+        addTransaction(`Withdraw to ${bank} (A/c: ****${acc.slice(-4)})`, amt, 'debit');
+        alert(`Bank Transfer Initiated! ₹${amt.toFixed(2)} sent to ${bank} (A/c: ${acc})`);
+      }
+
+      document.getElementById('withdrawAmountInput').value = '';
+    }
+
+    // --- 6. REFER & EARN + PROFILE ---
+    function copyReferralLink() {
+      const linkInput = document.getElementById('myReferralLink');
+      linkInput.select();
+      navigator.clipboard?.writeText(linkInput.value);
+      alert('Shivapay Referral Link Copied: ' + linkInput.value);
+    }
+
+    function simulateNewReferral() {
+      appData.referralsCount += 1;
+      appData.referralIncome += 1000;
+      appData.walletBalance += 1000;
+      addTransaction('Shivapay Referral Bonus (1 Friend Joined)', 1000, 'credit');
+      alert('Congratulations! ₹1,000 Referral Bonus added to your Shivapay wallet!');
+    }
+
+    function claimDailyReferralBonus() {
+      const today = new Date().toDateString();
+      if (appData.lastBonusDate === today) {
+        alert('You have already claimed today’s daily referral bonus! Come back tomorrow.');
+        return;
+      }
+      appData.lastBonusDate = today;
+      appData.referralIncome += 100;
+      appData.walletBalance += 100;
+      addTransaction('Daily Referral Check-in Bonus', 100, 'credit');
+      alert('₹100 Daily Referral Bonus added to your Shivapay wallet!');
+    }
+
+    function saveProfileUpi() {
+      const upi = document.getElementById('savedDefaultUpi').value.trim();
+      if (!upi || !upi.includes('@')) {
+        alert('Please enter a valid UPI ID');
+        return;
+      }
+      appData.savedUpi = upi;
+      saveData();
+      alert('Default UPI ID saved to your Shivapay profile!');
+    }
+
+    // Initialize
+    selectLevel(1);
+    initAppIfRegistered();
+  </script>
+</body>
+</html>
